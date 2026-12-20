@@ -13,10 +13,10 @@ from werkzeug.security import check_password_hash, generate_password_hash
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY")
+app.secret_key = os.environ.get("SECRET_KEY")
 
 if not app.secret_key:
-    raise RuntimeError("SECRET_KEY missing in .env")
+    raise RuntimeError("SECRET_KEY is missing. Set it in Render Environment Variables.")
 
 DB = "database/lta_users.db"
 ROLES = ("Admin", "Teacher", "Student", "Parent")
