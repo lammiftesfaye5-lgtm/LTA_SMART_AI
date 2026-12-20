@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTA SMART AI</title>
+<style>
+* {box-sizing:border-box}
+body {
+ background:#101b35;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:15px;
+ margin:0;
+}
+header {
+ background:#203967;
+ padding:22px 10px;
+ border-radius:15px;
+ text-align:center;
+}
+h1 {color:#ff4545}
+.container {max-width:650px;margin:20px auto}
+.card {
+ background:#203967;
+ padding:18px;
+ border-radius:15px;
+ margin:15px 0;
+}
+input {
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:8px;
+ margin:10px 0;
+ font-size:16px;
+}
+button {
+ background:#e63946;
+ color:white;
+ border:0;
+ padding:13px 25px;
+ border-radius:8px;
+ font-weight:bold;
+}
+button:disabled {opacity:.5}
+#reply {
+ background:#172c55;
+ padding:15px;
+ margin-top:15px;
+ border-radius:10px;
+ text-align:left;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ min-height:80px;
+}
+footer {text-align:center;color:#aab9d8;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>LTA SMART AI</h1>
+<p>LELISIE'S TALENT ACADEMY</p>
+<p>CENTER OF EXCELLENCE IN EDUCATION</p>
+<p>Building Discipline, Confidence, and Lifelong Learning</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>Welcome to LTA SMART AI</h2>
+<p>Ask questions in Afaan Oromoo, English or Amharic.</p>
+<p>AI Assistant is ready to help you.</p>
+</div>
+
+<div class="card">
+<h2>AI Assistant</h2>
+
+<input id="message"
+placeholder="Ask your question..."
+autocomplete="off">
+
+<button id="sendBtn" onclick="sendMessage()">SEND</button>
+
+<div id="reply">Welcome! Ask LTA SMART AI anything.</div>
+</div>
+</div>
+
+<footer>
+<p>Lelisie's Talent Academy</p>
+<p>Barnoota, Guddinaafi Milkaa'inaaf!</p>
+</footer>
+
+<script>
+async function sendMessage() {
+ const input = document.getElementById("message");
+ const button = document.getElementById("sendBtn");
+ const reply = document.getElementById("reply");
+
+ const message = input.value.trim();
+ if (!message) return;
+
+ button.disabled = true;
+ reply.innerText = "LTA SMART AI is thinking...";
+
+ try {
+  const response = await fetch("/chat", {
+   method: "POST",
+   headers: {"Content-Type": "application/json"},
+   body: JSON.stringify({message: message})
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+   reply.innerText = data.reply || "AI error.";
+  } else {
+   reply.innerText = data.reply || "No response received.";
+   input.value = "";
+  }
+
+ } catch(error) {
+  reply.innerText = "Connection error. Please try again.";
+ }
+
+ button.disabled = false;
+ input.focus();
+}
+
+document.getElementById("message").addEventListener("keydown",
+ function(event) {
+  if (event.key === "Enter") sendMessage();
+ });
+</script>
+
+</body>
+</html>
+

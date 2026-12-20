@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTA SMART AI - Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b35;color:white;font-family:Arial;padding:15px}
+header,.card{background:#203967;padding:18px;border-radius:12px;margin-bottom:18px}
+h1{color:#ff4545}
+input,select{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
+button{padding:10px 14px;border:0;border-radius:6px;background:#ff4545;color:white;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:9px;border-bottom:1px solid #49618c;text-align:left}
+th{color:#ff7777}
+a{color:#ff7777}
+.table-wrap{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#101b35;padding:15px;border-radius:8px}
+.stat strong{font-size:25px;color:#ff7777}
+.small{font-size:12px;color:#dce6ff}
+.danger{background:#b42335}
+.green{background:#168653}
+</style>
+</head>
+<body>
+
+<header>
+<h1>LTA SMART AI</h1>
+<h3>ADMIN DASHBOARD</h3>
+<p>LELISIE'S TALENT ACADEMY</p>
+<p>Welcome, {{ session.full_name }}</p>
+<a href="/logout">LOGOUT</a>
+</header>
+
+<div class="card">
+<h2>User Statistics</h2>
+<div class="stats">
+<div class="stat">Total Users<br><strong>{{ users|length }}</strong></div>
+<div class="stat">Teachers<br><strong>{{ users|selectattr('role','equalto','Teacher')|list|length }}</strong></div>
+<div class="stat">Students<br><strong>{{ users|selectattr('role','equalto','Student')|list|length }}</strong></div>
+<div class="stat">Parents<br><strong>{{ users|selectattr('role','equalto','Parent')|list|length }}</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Create New User</h2>
+<form method="POST" action="/admin/create-user">
+<input name="full_name" placeholder="Full Name" required>
+<input name="username" placeholder="Username" required>
+<input name="password" type="password" placeholder="Temporary Password" required>
+<select name="role" required>
+<option value="">Select Role</option>
+<option value="Teacher">Teacher</option>
+<option value="Student">Student</option>
+<option value="Parent">Parent</option>
+</select>
+<button type="submit">CREATE ACCOUNT</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Registered Users</h2>
+<input type="text" id="search" placeholder="Search users..." onkeyup="searchUsers()">
+<div class="table-wrap">
+<table id="usersTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>Username</th>
+<th>Role</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+{% for user in users %}
+<tr>
+<td>{{ user.full_name }}</td>
+<td>{{ user.username }}</td>
+<td>{{ user.role }}</td>
+<td>{{ "Active" if user.active else "Inactive" }}</td>
+<td>
+{% if user.role != "Admin" %}
+<form method="POST" action="/admin/toggle-user/{{ user.id }}" style="display:inline">
+<button class="green" type="submit">
+{{ "Deactivate" if user.active else "Activate" }}
+</button>
+</form>
+<form method="POST" action="/admin/delete-user/{{ user.id }}" style="display:inline" onsubmit="return confirm('Delete this user?')">
+<button class="danger" type="submit">Delete</button>
+</form>
+{% else %}
+Admin Protected
+{% endif %}
+</td>
+</tr>
+{% else %}
+<tr><td colspan="5">No users found.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+<script>
+function searchUsers(){
+let input=document.getElementById("search").value.toLowerCase();
+let rows=document.querySelectorAll("#usersTable tbody tr");
+rows.forEach(row=>{
+row.style.display=row.innerText.toLowerCase().includes(input)?"":"none";
+});
+}
+</script>
+
+</body>
+</html>
